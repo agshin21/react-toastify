@@ -1,59 +1,47 @@
+import { useEffect, useState } from "react";
+
 import Card from "./components/Card"
-import { useState } from "react";
+import Loading from "./components/Loading";
+import RefreshBtn from "./RefreshBtn";
 
 const App = () => {
-  //plant data, contains title, description, price, image url
-  const plantData = [
-    {
-      title: "Harvest Vase",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 78,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Flower Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 60,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Leafy Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 50,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Succulent Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 30,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Cactus Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 40,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Orchid Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 90,
-      imageUrl: "./src/assets/vase.jpg"
-    },
-    {
-      title: "Fern Plant",
-      description: "Lorem ipsum dolor sit amet consectetur, adipisicing elit. Eos harum reiciendis porro iusto, est ipsam recusandae in qui doloremque inventore!",
-      price: 35,
-      imageUrl: "./src/assets/vase.jpg"
+const [users, setUsers] = useState([])
+const [loading, setLoading] = useState(false)
+const [refresh, setRefresh] = useState(false)
+
+const getUsers = async() => {
+  try {
+    setLoading(true)
+    const res = await fetch("https://jsonplaceholder.typicode.com/users")
+    if(res.ok){
+      const data = await res.json()
+      setUsers(data);
     }
-  ]
+  } catch (error) {
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
+}
+  
+ useEffect(() => {
+    getUsers()
+  }, [refresh])
 
   return (
-    <div className='w-full h-full bg-amber-50 grid sm:grid-cols-2 md:grid-cols-3 gap-3 p-5'>
+    <>
+    <RefreshBtn setRefresh={setRefresh}/>
+    
+    <div className='relative w-full h-full bg-amber-50 grid sm:grid-cols-2 md:grid-cols-3 gap-3 p-5'>
     {
-      plantData.map(plant => <Card plant={plant} />)
+      loading && <Loading />
     }
+    
+    { !users.length && !loading && <p>No items found</p> }
+      
+    { users.map((user, index) => <Card key={user.id} user={user} />) }
     </div>
+    </>
   )
 }
 
