@@ -1,47 +1,32 @@
-import { useEffect, useState } from "react";
+import { Flip, ToastContainer } from 'react-toastify';
 
-import Card from "./components/Card"
-import Loading from "./components/Loading";
-import RefreshBtn from "./RefreshBtn";
+import ForgotPassword from './pages/ForgotPassword';
+import Homepage from "./pages/Homepage"
+import Login from "./pages/Login"
+import Register from "./pages/Register"
 
 const App = () => {
-const [users, setUsers] = useState([])
-const [loading, setLoading] = useState(false)
-const [refresh, setRefresh] = useState(false)
-
-const getUsers = async() => {
-  try {
-    setLoading(true)
-    const res = await fetch("https://jsonplaceholder.typicode.com/users")
-    if(res.ok){
-      const data = await res.json()
-      setUsers(data);
-    }
-  } catch (error) {
-    console.error(error)
-  } finally {
-    setLoading(false)
-  }
-}
-  
- useEffect(() => {
-    getUsers()
-  }, [refresh])
 
   return (
     <>
-    <RefreshBtn setRefresh={setRefresh}/>
-    
-    <div className='relative w-full h-full bg-amber-50 grid sm:grid-cols-2 md:grid-cols-3 gap-3 p-5'>
-    {
-      loading && <Loading />
-    }
-    
-    { !users.length && !loading && <p>No items found</p> }
-      
-    { users.map((user, index) => <Card key={user.id} user={user} />) }
-    </div>
+    <Login />
+    <ToastContainer 
+      position="top-center"
+      autoClose={1500}
+      hideProgressBar={false}
+      newestOnTop={false}
+      closeOnClick={false}
+      rtl={false}
+      pauseOnFocusLoss
+      draggable
+      pauseOnHover
+      theme="light"
+      transition={Flip}
+    />
     </>
+    
+    // <Login />
+    // <Homepage />
   )
 }
 
